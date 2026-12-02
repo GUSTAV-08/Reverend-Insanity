@@ -1,0 +1,606 @@
+/* Reverend Insanity fan page: dark xianxia, blood on bone, cinnabar seals, jade cicada */
+
+:root {
+  --void: #050000;
+  --crypt: #0d0202;
+  --blood-dark: #8b0000;
+  --blood: #cc0000;
+  --cinnabar: #c4362a;
+  --bone: #d8cdb6;
+  --bone-dim: #9c917b;
+  --gold: #b49a62;
+  --gold-faint: rgba(180, 154, 98, .28);
+  --jade: #6fd1ab;
+
+  --f-title: 'Marcellus', 'Times New Roman', serif;
+  --f-body: 'Spectral', Georgia, serif;
+  --f-han: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+
+  --gap: 120px; /* расстояние между блоками: здесь живёт нить */
+  --bevel: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  --bevel-in: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+
+/* Личина «Небесная Очистка»: золото уходит в багрянец */
+body[data-persona="demon"] { --gold: #c23b2b; --gold-faint: rgba(194, 59, 43, .34); }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; background: var(--void); }
+
+body {
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, var(--crypt), var(--void) 70%) fixed;
+  color: var(--bone);
+  font-family: var(--f-body);
+  font-size: 1.2rem;
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--blood-dark); color: #fff; }
+:focus-visible { outline: 2px solid var(--blood); outline-offset: 4px; }
+
+/* ── Переключение личин: тексты с data-for показываются по режиму ── */
+[data-for="demon"] { display: none; }
+body[data-persona="demon"] [data-for="great"] { display: none; }
+body[data-persona="demon"] [data-for="demon"] { display: block; }
+
+/* ── Слои: realm-bg / realm-fx / blood-gu (0) → виньетка (1) → контент (2) → зерно (3) → отката (40) ── */
+#blood-gu, #realm-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#blood-gu[hidden] { display: none; }
+.overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle, transparent 35%, rgba(0, 0, 0, .9) 100%); }
+.grain {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: .06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+header, .container, footer { position: relative; z-index: 2; }
+
+/* ── Атмосфера глав (веса --w0..--w3 выставляет realm.js по положению скролла) ── */
+.realm-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.rb { position: absolute; inset: 0; }
+.rb0 { opacity: var(--w0, 1); background: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(139, 0, 0, .45), transparent 70%), radial-gradient(ellipse 60% 40% at 50% 100%, rgba(80, 0, 0, .35), transparent 70%); }
+
+/* Путь Демона: монохромная гравюра. Руки тянутся из тьмы к центру, а центр остаётся тёмным под текстом */
+.rb1 { opacity: var(--w1, 0); background: #050000 url(../other-html-svg/blood-zone.svg) center / cover no-repeat; }
+@media (max-aspect-ratio: 1/1) { .rb1 { background-image: url(../other-html-svg/blood-zone-portrait.svg); } }
+.rb1::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(150, 10, 10, .3) 100%); animation: ember-breathe 9s ease-in-out infinite; }
+@keyframes ember-breathe { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+/* Река Времени: две бесшовные ленты тумана и воды плывут навстречу. Анимируется transform, а не
+   background-position, поэтому движение уходит на видеокарту и не перерисовывает слой на телефоне */
+.rb2 { opacity: var(--w2, 0); background: radial-gradient(ellipse 70% 50% at 70% 30%, rgba(40, 130, 125, .28), transparent 70%), radial-gradient(ellipse 60% 45% at 20% 80%, rgba(200, 180, 120, .10), transparent 70%), linear-gradient(180deg, #030b0c, #050000); overflow: hidden; }
+.rb2::before, .rb2::after { content: ''; position: absolute; top: -45%; bottom: -45%; background-image: url(../other-html-svg/river-zone.svg); background-repeat: repeat-x; background-position: 0 center; }
+/* запас только с той стороны, откуда лента приезжает (плюс поле под поворот), а не 2400px с обеих */
+.rb2::before { left: calc(-1600px - 25%); right: -25%; background-size: 1600px 1200px; animation: river-a 150s linear infinite; }
+.rb2::after { left: -25%; right: calc(-2400px - 25%); background-size: 2400px 1500px; opacity: .55; animation: river-b 240s linear infinite; }
+@keyframes river-a { from { transform: rotate(-16deg) translateX(0); } to { transform: rotate(-16deg) translateX(1600px); } }
+@keyframes river-b { from { transform: rotate(-16deg) scaleY(-1) translateX(0); } to { transform: rotate(-16deg) scaleY(-1) translateX(-2400px); } }
+
+/* Покой: звёздное небо, луна с кратерами и ореолом, медленная дымка облаков */
+.rb3 { opacity: var(--w3, 0); overflow: hidden;
+  background: url(../other-html-svg/stars.svg) 0 0 / 800px 800px repeat, radial-gradient(ellipse 70% 55% at 50% 58%, rgba(40, 34, 60, .35), transparent 75%), linear-gradient(180deg, #02020a, #030000 70%); }
+.rb3::before { content: ''; position: absolute; left: 50%; top: 52%; width: min(70vmin, 620px); aspect-ratio: 1; translate: -50% -50%; background: url(../other-html-svg/moon.svg) center / contain no-repeat; animation: moon-breathe 14s ease-in-out infinite; }
+.rb3::after { content: ''; position: absolute; left: -1600px; right: 0; top: 34%; height: 44%; background: url(../other-html-svg/clouds.svg) 0 center / 1600px 100% repeat-x; animation: drift 180s linear infinite; }
+@keyframes moon-breathe { 0%, 100% { opacity: .5; } 50% { opacity: .68; } }
+@keyframes drift { to { transform: translateX(1600px); } }
+/* Глава вне экрана (вес 0, класс ставит realm.js): слой не рисуется, его анимации стоят */
+.rb.is-off { visibility: hidden; }
+.rb.is-off, .rb.is-off::before, .rb.is-off::after { animation-play-state: paused; }
+
+/* ── Кнопка Кровавого Гу: амулет ── */
+.gu-toggle {
+  position: fixed; right: 20px; bottom: 20px; z-index: 30; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--bone-dim); transition: color .3s;
+}
+/* Пульс — opacity отдельного свечения, а не filter: drop-shadow (тот перерисовывал кнопку каждый кадр) */
+.gu-toggle::before { content: ''; position: absolute; inset: -12px; z-index: -1; border-radius: 16px; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(240, 0, 0, .55), rgba(204, 0, 0, .18) 45%, transparent 72%); }
+.gu-toggle__body {
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 12px 20px 12px 16px;
+  background: linear-gradient(135deg, #e0c27a, #6e5a2c 45%, #d8b565); clip-path: var(--bevel);
+}
+.gu-toggle__body::before { content: ''; position: absolute; inset: 2px; clip-path: var(--bevel-in); background: rgba(10, 2, 2, .88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.gu-toggle__body::after { content: ''; position: absolute; inset: 6px; clip-path: var(--bevel-in); border: 1px solid rgba(180, 154, 98, .35); }
+.gu-toggle__body > * { position: relative; z-index: 1; }
+.gu-toggle__glyph { font-family: var(--f-han); font-weight: 700; font-size: 1.2rem; color: var(--blood-dark); transition: color .3s, text-shadow .3s; }
+.gu-toggle__label { font: 400 .85rem/1 var(--f-title); letter-spacing: .14em; text-transform: uppercase; }
+.gu-toggle:hover, .gu-toggle[aria-pressed="true"] { color: var(--bone); }
+.gu-toggle[aria-pressed="true"]::before { animation: heartbeat 2.6s ease-in-out infinite; }
+.gu-toggle[aria-pressed="true"] .gu-toggle__glyph { color: var(--blood); text-shadow: 0 0 12px var(--blood); }
+@keyframes heartbeat { 0%, 100% { opacity: .25; } 12% { opacity: .85; } 24% { opacity: .35; } 38% { opacity: 1; } 62% { opacity: .3; } }
+
+/* ── Кнопка Цикады: нефритово-золотой медальон ── */
+.cicada-up {
+  position: fixed; left: 20px; bottom: 20px; z-index: 30; width: 64px; height: 64px; padding: 0; border: 0; background: none; cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateY(10px) scale(.9);
+  filter: drop-shadow(0 0 7px rgba(80, 240, 190, .25));
+  transition: opacity .4s, transform .4s, visibility 0s .4s, filter .35s;
+}
+.cicada-up.is-visible { opacity: 1; visibility: visible; transform: none; transition: opacity .4s, transform .4s, filter .35s; }
+.cicada-up.is-visible:focus-visible { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(80, 240, 190, .8)) drop-shadow(0 0 28px rgba(241, 212, 138, .55)); }
+.cicada-up svg { display: block; width: 100%; height: 100%; }
+.mw { transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.cicada-up:focus-visible .mw-l { transform: rotate(20deg); }
+.cicada-up:focus-visible .mw-r { transform: rotate(-20deg); }
+.medal-core { transform-box: fill-box; transform-origin: center; animation: breathe 3.2s ease-in-out infinite; }
+
+.medal-cicada { transition: opacity .3s; }
+.cicada-up.is-empty .medal-cicada { opacity: 0; } /* цикада улетела из медальона */
+.cicada-up[aria-disabled="true"] { cursor: default; }
+
+/* ── Откат времени: полёт цикады, активация, вспышка ── */
+html.scroll-locked { overflow: hidden; }
+html.scroll-locked body { padding-right: var(--sbw, 0px); }
+.rewind-stage { position: fixed; inset: 0; z-index: 45; pointer-events: none; visibility: hidden; }
+.rewind-stage.on { visibility: visible; }
+.flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 50%, #fffef6 0%, #fff1c4 28%, #f2cf74 58%, #d9a948 100%); }
+.flyer { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform; }
+.flyer::before { content: ''; position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgba(140, 255, 215, .45), rgba(241, 212, 138, .15) 45%, transparent 70%); }
+.flyer .ring, .flyer .ring-glow { opacity: 0; transition: opacity .45s ease-out; }
+.flyer.charging .ring, .flyer.charging .ring-glow { opacity: 1; }
+.flyer.charging .core, .flyer.charging .core-halo, .flyer.charging .core-hot { animation: charge .7s ease-in forwards; }
+@keyframes charge { to { transform: scale(1.7); opacity: 1; } }
+.flyer.flying .shiver { animation: flutter 60ms linear infinite alternate; } /* крылья вибрируют в полёте */
+@keyframes flutter { from { transform: rotate(calc(var(--d) * -5deg)); } to { transform: rotate(calc(var(--d) * 12deg)); } }
+
+/* ── Шапка ── */
+header {
+  position: relative; overflow: hidden; min-height: max(100svh, 700px);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: 80px 20px 72px; text-align: center;
+}
+header > :not(.emblem):not(.calligraphy) { position: relative; z-index: 2; }
+
+.emblem {
+  position: absolute; top: 41%; left: 50%; width: min(780px, 128vw); aspect-ratio: 1; translate: -50% -50%;
+  transform: translateY(calc(var(--sy, 0) * .18px)); opacity: .9;
+}
+/* Свечение позади цикады: градиент + opacity вместо drop-shadow по большому SVG (дёшево на телефонах и в Safari) */
+.emblem::before { content: ''; position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle, rgba(63, 230, 180, .3), rgba(214, 170, 70, .12) 45%, transparent 70%); animation: aura 7s ease-in-out infinite; }
+/* Цикада из cicada-art.js: кольца и тело — отдельные svg-слои одного размера друг над другом.
+   Кольца вращаются через transform на самом <svg> (свой композитный слой, без перерисовки вектора). */
+.cicada-layers { position: relative; width: 100%; height: 100%; }
+.cicada-layers > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ring-layer { transform-origin: 50% 50%; will-change: transform; }
+.cicada-art { display: block; width: 100%; height: 100%; transition: filter 1.2s; }
+body[data-persona="demon"] .cicada-art { filter: hue-rotate(150deg) saturate(1.35); }
+@keyframes aura { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
+
+/* Многослойная анимация: у каждого крыла своё раскрытие и своя дрожь */
+/* transform-origin крыльев задан в px системы координат viewBox; Safari без явного view-box
+   может взять fill-box и сдвинуть ось вращения */
+.wing, .shiver { transform-box: view-box; }
+.wing { animation: wing-open var(--open, 7s) ease-in-out infinite; animation-delay: var(--delay, 0s); }
+.wing-hind { --open: 11s; }
+.wing .shiver { animation: wing-shiver 8s linear infinite; animation-delay: var(--delay, 0s); }
+.wing-hind .shiver { animation-duration: 5.5s; }
+@keyframes wing-open { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(calc(var(--d) * 4.5deg)); } }
+@keyframes wing-shiver {
+  0%, 84%, 100% { transform: none; }
+  86% { transform: rotate(calc(var(--d) * .9deg)); } 88% { transform: rotate(calc(var(--d) * -.8deg)); }
+  90% { transform: rotate(calc(var(--d) * .8deg)); } 92% { transform: rotate(calc(var(--d) * -.6deg)); }
+  94% { transform: rotate(calc(var(--d) * .4deg)); }
+}
+.w-spring { fill-opacity: .32; }
+.w-autumn { fill-opacity: .4; opacity: 0; animation: season 18s ease-in-out infinite; }
+@keyframes season { 0%, 100% { opacity: 0; } 50% { opacity: 1; } } /* бирюза весны перетекает в янтарь и багрянец осени */
+.vein { fill: none; stroke: #ffe9a8; stroke-width: .8; opacity: .6; }
+.vein--cross { stroke-width: .5; opacity: .45; }
+.vein--minor { stroke-width: .55; opacity: .42; }
+.vein--fine { stroke-width: .35; opacity: .3; }
+/* перелив слюды/янтаря: блик проходит по крылу, каждое крыло со своей задержкой */
+.sheen { transform: translateX(-280px); animation: sheen 9s ease-in-out infinite; animation-delay: var(--sd, 0s); }
+@keyframes sheen { 0% { transform: translateX(-280px); } 55%, 100% { transform: translateX(280px); } }
+.chitin { opacity: .32; }
+.core-hot { transform-box: fill-box; transform-origin: center; animation: breathe 5s ease-in-out infinite; }
+.w-edge { fill: none; stroke: #f1d48a; stroke-width: 1.1; opacity: .8; }
+.core, .core-glow { transform-box: fill-box; transform-origin: center; animation: breathe 5s ease-in-out infinite; }
+.core-glow { animation-duration: 5s; opacity: .7; }
+@keyframes breathe { 0%, 100% { transform: scale(.88); opacity: .6; } 50% { transform: scale(1.16); opacity: 1; } }
+
+/* Кольца времени: вращение ведёт cicada.js (ровный ход и рывок при наведении), здесь только свечение.
+   Руны ветвей зажигаются по одной в секунду, как стрелка часов; деления и стволы бегут своей волной. */
+.ring--branches { --glow: rgba(255, 224, 150, .95); }
+.ring--stems { --glow: rgba(130, 255, 215, .95); }
+.rune { opacity: .5; stroke: var(--glow); stroke-opacity: .45; stroke-width: 0; paint-order: stroke; animation: rune-pulse 12s ease-in-out infinite; animation-delay: calc(var(--i) * 1s); }
+.ring--stems .rune { animation-duration: 10s; }
+@keyframes rune-pulse { /* ореол обводкой под заливкой: без filter, работает и в Safari */
+  0%, 100% { opacity: .5; stroke-width: 0; }
+  3% { opacity: 1; stroke-width: 3.5px; }
+  16% { opacity: .62; stroke-width: 0; }
+}
+.tick { stroke-opacity: .38; animation: tick-pulse 12s linear infinite; animation-delay: calc(var(--i) * 200ms); }
+@keyframes tick-pulse { 0%, 100% { stroke-opacity: .38; stroke: #d8b565; } 2.5% { stroke-opacity: 1; stroke: #fff3c0; } 9% { stroke-opacity: .38; stroke: #d8b565; } }
+.ring-glow { opacity: var(--burst, 0); } /* вспышка колец при рывке */
+
+/* Детали цикады */
+.gloss { fill: #fff; opacity: .1; }
+.w-rim { fill: none; stroke: #fff2c0; stroke-width: 1.9; stroke-linecap: round; opacity: .85; }
+.core-halo { transform-box: fill-box; transform-origin: center; opacity: .3; animation: halo 5s ease-in-out infinite; }
+@keyframes halo { 0%, 100% { transform: scale(.92); opacity: .22; } 50% { transform: scale(1.12); opacity: .55; } }
+.core-ring { transform-box: fill-box; transform-origin: center; animation: spin 16s linear infinite; }
+.channel { opacity: .35; animation: channel 5s ease-in-out infinite; }
+@keyframes channel { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.calligraphy {
+  position: absolute; top: 4%; right: clamp(8px, 7vw, 120px); bottom: 4%;
+  writing-mode: vertical-rl; font-family: var(--f-han); font-weight: 700;
+  font-size: clamp(3rem, 9vw, 7rem); line-height: 1; letter-spacing: .08em; white-space: nowrap;
+  color: var(--bone); opacity: .07; user-select: none; pointer-events: none;
+}
+
+h1 { font-family: var(--f-title); font-weight: 400; font-size: clamp(2.4rem, 8vw, 5rem); line-height: 1.1; letter-spacing: .16em; color: var(--bone); text-shadow: 0 0 26px rgba(0, 0, 0, .9), 0 0 24px rgba(204, 0, 0, .55), 0 2px 0 #000; text-wrap: balance; transition: text-shadow 1s; }
+body[data-persona="demon"] h1 { text-shadow: 0 0 30px rgba(0, 0, 0, .9), 0 0 34px rgba(240, 20, 20, .9), 0 0 90px rgba(150, 0, 0, .7), 0 2px 0 #000; }
+.motto { max-width: 600px; margin-top: 24px; font-style: italic; font-size: 1.4rem; letter-spacing: .06em; color: var(--blood); text-shadow: 0 0 14px #000; }
+body[data-persona="demon"] .motto { color: #ff3b2f; }
+.motto::before, .motto::after { content: '◆'; margin: 0 .8em; font-size: .5em; vertical-align: .25em; color: var(--blood-dark); font-style: normal; }
+
+/* Переключатель личин: две двойные плашки */
+.persona { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.persona__btn {
+  padding: 11px 22px; font: 400 .85rem/1 var(--f-title); letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); cursor: pointer;
+  background: rgba(8, 1, 1, .72); border: 1px solid var(--gold-faint); box-shadow: inset 0 0 0 3px rgba(8, 1, 1, .9), inset 0 0 0 4px var(--gold-faint);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: color .3s, border-color .3s, box-shadow .3s;
+}
+.persona__btn:hover { color: var(--bone); border-color: var(--blood-dark); }
+.persona__btn[aria-pressed="true"] { color: var(--bone); border-color: var(--blood-dark); box-shadow: inset 0 0 0 3px rgba(8, 1, 1, .9), inset 0 0 0 4px var(--blood-dark), 0 0 24px rgba(204, 0, 0, .4); }
+
+/* Угол настроек: звук, уровни, анимации — те же плашки, что у личин, только мелкие */
+.hud { position: fixed; top: 16px; right: 16px; z-index: 30; display: flex; align-items: flex-start; gap: 8px; }
+.hud .persona__btn { padding: 8px 14px; font-size: .72rem; }
+.hud .hud__icon { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
+.hud__icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hud__icon .spk { fill: currentColor; fill-opacity: .25; }
+.hud__icon .knob { stroke: var(--cinnabar); stroke-width: 2.4; }
+#sound-toggle[aria-pressed="true"] .spk-off, #sound-toggle[aria-pressed="false"] .spk-on { display: none; }
+#sound-toggle[aria-pressed="true"] { color: var(--jade); }
+#sound-levels[aria-expanded="true"] { color: var(--bone); border-color: var(--gold); }
+
+.sound-panel {
+  position: absolute; top: calc(100% + 10px); right: 0; width: 248px; padding: 16px 18px 14px;
+  background: rgba(8, 1, 1, .94); border: 1px solid var(--gold-faint);
+  box-shadow: inset 0 0 0 3px rgba(8, 1, 1, .9), inset 0 0 0 4px var(--gold-faint), 0 18px 40px rgba(0, 0, 0, .7);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: unroll .25s ease-out;
+}
+.sound-panel__title { margin-bottom: 10px; font: 400 .72rem/1 var(--f-title); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.sound-panel__title span { margin-right: .4em; font: 700 .95rem/1 var(--f-han); letter-spacing: 0; color: var(--cinnabar); }
+.sound-panel__row { display: grid; grid-template-columns: 62px 1fr 38px; align-items: center; gap: 8px; padding: 6px 0; font: 400 .7rem/1 var(--f-title); letter-spacing: .12em; text-transform: uppercase; color: var(--bone-dim); }
+.sound-panel__row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--bone); }
+.sound-panel__note { margin-top: 8px; font: italic .8rem/1.4 var(--f-body); color: var(--bone-dim); }
+
+/* Ползунок: золотая нить с киноварным ромбом (как узлы алой нити) */
+.sound-panel input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0; background: transparent; cursor: pointer; }
+.sound-panel input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--gold) var(--v, 50%), var(--gold-faint) var(--v, 50%)); }
+.sound-panel input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -4.5px; rotate: 45deg; background: var(--cinnabar); border: 1px solid #f1d48a; box-shadow: 0 0 8px rgba(204, 0, 0, .6); }
+.sound-panel input[type="range"]::-moz-range-track { height: 2px; background: var(--gold-faint); }
+.sound-panel input[type="range"]::-moz-range-progress { height: 2px; background: var(--gold); }
+.sound-panel input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; rotate: 45deg; border-radius: 0; background: var(--cinnabar); border: 1px solid #f1d48a; }
+.sound-panel input[type="range"]:focus-visible { outline: 1px solid var(--blood); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .hud { top: 10px; right: 10px; gap: 6px; }
+  .hud .persona__btn { padding: 7px 11px; }
+  .hud .hud__icon { width: 31px; height: 31px; }
+}
+
+/* ── Контент и нить ── */
+.container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+.container > section { position: relative; margin-bottom: var(--gap); }
+
+.container > section:not(:last-child)::after {
+  content: ''; position: absolute; top: 100%; left: 50%; width: 2px; height: var(--gap); translate: -1px 0;
+  background: linear-gradient(to bottom, var(--blood) calc(var(--fill, 0) * 100%), var(--gold-faint) calc(var(--fill, 0) * 100%));
+  box-shadow: 0 0 calc(var(--fill, 0) * 10px) rgba(204, 0, 0, .6);
+}
+.container > section:not(:last-child)::before {
+  content: ''; position: absolute; top: 100%; left: 50%; width: 9px; height: 9px; translate: -50% -50%; rotate: 45deg;
+  background: var(--void); border: 1px solid var(--gold); z-index: 1; transition: background .4s, border-color .4s;
+}
+.container > section.thread-lit:not(:last-child)::before { background: var(--blood); border-color: var(--blood); }
+
+.text-block, .philosophy-block, .final-note { text-align: center; }
+.text-block p {
+  max-width: 62ch; margin-inline: auto; padding: 28px 32px; text-wrap: pretty;
+  background: linear-gradient(180deg, rgba(13, 2, 2, .82), rgba(5, 0, 0, .82)); border: 1px solid var(--gold-faint);
+}
+.text-block strong { color: var(--gold); font-weight: 600; }
+
+.block-title { margin-bottom: 40px; text-align: center; font: 400 clamp(1.5rem, 4vw, 2.1rem)/1.2 var(--f-title); letter-spacing: .14em; color: var(--bone); text-shadow: 0 0 18px rgba(204, 0, 0, .4), 0 2px 0 #000; }
+
+/* ── Цитаты-скрижали с печатями ── */
+.philosophy-block blockquote, .final-note blockquote {
+  position: relative; padding: 32px 36px; text-align: left; font-style: italic; font-size: 1.25rem;
+  background: linear-gradient(180deg, rgba(139, 0, 0, .10), rgba(13, 2, 2, .88));
+  border: 1px solid var(--gold-faint); border-left: 3px solid var(--blood-dark);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, .6), 0 0 28px rgba(139, 0, 0, .15);
+  transition: box-shadow .5s, border-color .5s;
+}
+.philosophy-block blockquote:hover, .final-note blockquote:hover { border-left-color: var(--blood); box-shadow: inset 0 0 40px rgba(0, 0, 0, .6), 0 0 36px rgba(204, 0, 0, .35); }
+blockquote p { position: relative; text-wrap: pretty; }
+blockquote p[data-seal] { padding-right: 64px; }
+blockquote p + p { margin-top: 1.4em; padding-top: 1.4em; border-top: 1px dashed var(--gold-faint); }
+.final-note blockquote { border-left-width: 1px; border-bottom: 3px solid var(--blood-dark); }
+blockquote p[data-seal]::after {
+  content: attr(data-seal); position: absolute; top: 2px; right: 0; width: 46px; height: 46px; display: grid; place-items: center;
+  font: 700 1.7rem/1 var(--f-han); font-style: normal; color: var(--cinnabar);
+  border: 2px solid var(--cinnabar); background: rgba(196, 54, 42, .08); rotate: -4deg; opacity: .6;
+}
+blockquote p + p[data-seal]::after { top: calc(1.4em + 2px); }
+
+/* ── Единая рамка «скрижаль» для фото и видео ── */
+.image-section--wide { max-width: 800px; }
+.image-section--tall { max-width: 440px; margin-inline: auto; }
+.image-section--small { max-width: 220px; margin-inline: auto; }
+.video-section { max-width: 800px; }
+
+.frame { position: relative; display: block; padding: 12px; background: #0a0404; border: 1px solid #3a2a22; outline: 1px solid var(--gold-faint); outline-offset: 5px; transition: border-color .5s, box-shadow .5s; }
+.frame::before, .frame::after { content: ''; position: absolute; width: 22px; height: 22px; pointer-events: none; border: 2px solid var(--gold); z-index: 2; }
+.frame::before { top: -9px; left: -9px; border-right: 0; border-bottom: 0; }
+.frame::after { bottom: -9px; right: -9px; border-left: 0; border-top: 0; }
+.frame:hover { border-color: var(--blood-dark); box-shadow: 0 0 36px rgba(204, 0, 0, .35); }
+
+.frame__media { position: relative; display: block; background: repeating-linear-gradient(45deg, #120505, #120505 12px, #0a0303 12px, #0a0303 24px); }
+.frame__media::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 36px 6px #000; }
+.frame img, .frame video { display: block; width: 100%; object-fit: cover; color: var(--bone-dim); font-size: .95rem; text-align: center; }
+.frame img { filter: grayscale(40%) brightness(.85) contrast(1.05); transition: filter .5s; }
+.frame:hover img { filter: grayscale(10%) brightness(.95) contrast(1.1); }
+.image-section--wide img { aspect-ratio: 16 / 9; }
+.image-section--tall img { aspect-ratio: 2 / 3; }
+.image-section--small img { aspect-ratio: 1; }
+.frame video { aspect-ratio: 16 / 9; background: #000; object-fit: contain; }
+.frame__media:has(video)::after { display: none; }
+
+.caption, .sub-text { text-shadow: 0 0 10px #000, 0 1px 0 #000; margin-top: 28px; text-align: center; font-family: var(--f-title); font-size: .9rem; letter-spacing: .25em; text-transform: uppercase; color: var(--bone-dim); }
+
+/* ── Чибик и облачко с фразой ── */
+.chibi { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; transition: transform .3s; }
+.chibi:active { transform: scale(.96) rotate(-1deg); }
+.bubble {
+  position: absolute; left: 50%; bottom: calc(100% + 12px); width: max-content; max-width: min(320px, 84vw); padding: 12px 18px; translate: -50% 0;
+  text-align: center; font-style: italic; font-size: 1.05rem; line-height: 1.4; color: var(--bone);
+  background: #140505; border: 1px solid var(--cinnabar); box-shadow: 0 0 24px rgba(196, 54, 42, .4);
+  opacity: 0; transform: translateY(8px) scale(.92); transition: opacity .3s, transform .3s; pointer-events: none; z-index: 3;
+}
+.bubble::after { content: ''; position: absolute; top: 100%; left: 50%; width: 12px; height: 12px; translate: -50% -50%; rotate: 45deg; background: #140505; border-right: 1px solid var(--cinnabar); border-bottom: 1px solid var(--cinnabar); }
+.bubble.show { opacity: 1; transform: none; }
+
+/* ── Полка Бессмертных Гу: талисманы ── */
+.talismans { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start; }
+.talisman {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; padding: 28px 10px 18px;
+  text-align: center; color: var(--bone); font: inherit; cursor: pointer;
+  background: linear-gradient(180deg, #1d0808, #0a0303); border: 1px solid rgba(196, 54, 42, .5); border-top: 5px solid var(--gold);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, .7); transition: transform .35s, border-color .35s, box-shadow .35s;
+}
+.talisman:focus-visible, .talisman[aria-expanded="true"] { transform: translateY(-8px); border-color: var(--blood); box-shadow: inset 0 0 30px rgba(0, 0, 0, .7), 0 0 30px rgba(204, 0, 0, .45); }
+.talisman__han { writing-mode: vertical-rl; font: 700 2.3rem/1.1 var(--f-han); letter-spacing: .2em; color: var(--cinnabar); text-shadow: 0 0 14px rgba(196, 54, 42, .5); }
+.talisman__name { font: 400 .85rem/1.35 var(--f-title); letter-spacing: .1em; text-transform: uppercase; color: var(--bone-dim); }
+.talisman__desc { display: grid; grid-template-rows: 0fr; font-size: .95rem; line-height: 1.5; font-style: italic; transition: grid-template-rows .45s ease; }
+.talisman__desc > span { overflow: hidden; }
+.talisman:focus-visible .talisman__desc, .talisman[aria-expanded="true"] .talisman__desc { grid-template-rows: 1fr; }
+
+/* ── Путь к Вечной Жизни: аккордеон ── */
+.ascent__list { max-width: 640px; margin-inline: auto; padding: 4px 16px; background: rgba(5, 0, 0, .68); border: 1px solid var(--gold-faint); }
+.step { border-bottom: 1px solid var(--gold-faint); }
+.step summary { display: flex; align-items: center; gap: 16px; padding: 16px 8px; cursor: pointer; list-style: none; font: 400 1.15rem/1.3 var(--f-title); letter-spacing: .06em; transition: color .3s; }
+.step summary::-webkit-details-marker { display: none; }
+.step summary:hover { color: #fff; }
+.step__num { display: grid; place-items: center; flex: none; width: 36px; height: 36px; font: 700 1.15rem/1 var(--f-han); color: var(--cinnabar); border: 2px solid var(--cinnabar); rotate: -3deg; opacity: .75; transition: background .3s, color .3s, opacity .3s; }
+.step[open] .step__num, .step summary:hover .step__num { background: var(--cinnabar); color: var(--void); opacity: 1; }
+.step p { max-width: 56ch; padding: 0 8px 20px 60px; font-style: italic; animation: unroll .4s ease both; }
+@keyframes unroll { from { opacity: 0; translate: 0 -6px; } }
+
+footer { padding: 60px 20px 110px; text-align: center; font-size: .95rem; letter-spacing: .08em; color: var(--bone-dim); border-top: 1px solid var(--gold-faint); }
+
+/* Эффекты наведения — только на устройствах с настоящим курсором */
+@media (hover: hover) {
+  .cicada-up.is-visible:hover { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(80, 240, 190, .8)) drop-shadow(0 0 28px rgba(241, 212, 138, .55)); }
+  .cicada-up:hover .mw-l { transform: rotate(20deg); }
+  .cicada-up:hover .mw-r { transform: rotate(-20deg); }
+  .talisman:hover { transform: translateY(-8px); border-color: var(--blood); box-shadow: inset 0 0 30px rgba(0, 0, 0, .7), 0 0 30px rgba(204, 0, 0, .45); }
+  .talisman:hover .talisman__desc { grid-template-rows: 1fr; }
+}
+
+/* Шапка вне экрана: руны, деления, крылья и свечение замирают (cicada.js ставит .is-paused) */
+header.is-paused *, header.is-paused *::before, header.is-paused *::after { animation-play-state: paused !important; }
+
+@media (max-width: 760px) {
+  .talismans { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  :root { --gap: 88px; }
+  .vein--fine { display: none; }
+  .chitin { opacity: .2; }
+  body { font-size: 1.1rem; }
+  header { padding-bottom: 104px; } /* место под кнопку Blood Gu в углу */
+  .philosophy-block blockquote, .final-note blockquote { padding: 24px 20px; font-size: 1.15rem; }
+  blockquote p[data-seal] { padding-right: 52px; }
+  blockquote p[data-seal]::after { width: 38px; height: 38px; font-size: 1.4rem; }
+  .text-block p { padding: 22px 18px; }
+  .gu-toggle { right: 12px; bottom: 12px; }
+  .cicada-up { left: 12px; bottom: 12px; width: 56px; height: 56px; }
+  .step p { padding-left: 8px; }
+}
+
+/* ══ Постановка: scene.js + page.js ══════════════════════════════════════ */
+
+/* Метка перерождения у заголовка: киноварная печать «二世», «三世»… */
+.rebirth {
+  display: inline-block; margin-top: 14px; padding: 2px 8px; font: 700 1.15rem/1.3 var(--f-han); color: var(--cinnabar);
+  border: 1.5px solid var(--cinnabar); background: rgba(196, 54, 42, .08); rotate: -5deg; opacity: .72;
+}
+.rebirth[hidden] { display: none; }
+.rebirth.stamp { animation: stamp .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes stamp { from { opacity: 0; scale: 1.8; rotate: 10deg; } }
+
+/* Медальон заводится от прогресса страницы (поворот пишет page.js) */
+.cicada-up .medal-dial, .cicada-up .medal-oct { transform-box: view-box; transform-origin: 40px 40px; }
+
+/* Временные кольца отката расходятся от центра экрана */
+.ripples { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.ripples i { grid-area: 1 / 1; width: 40vmin; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(241, 212, 138, .7);
+  box-shadow: 0 0 24px rgba(140, 255, 215, .35), inset 0 0 24px rgba(140, 255, 215, .25); opacity: 0; }
+.rewind-stage.on .ripples i { animation: ripple 1.8s cubic-bezier(.2, .6, .3, 1) both; }
+.rewind-stage.on .ripples i:nth-child(2) { animation-delay: .35s; }
+.rewind-stage.on .ripples i:nth-child(3) { animation-delay: .7s; }
+@keyframes ripple { from { opacity: .9; transform: scale(.2); } to { opacity: 0; transform: scale(4); } }
+
+/* Живые портреты: проявление из темноты, кино-зум, блик, свет под личину */
+.image-section { isolation: isolate; }
+.image-section .frame { z-index: 1; }
+.frame__media { overflow: hidden; }
+.reveal img { transition: opacity 1.4s ease-out, transform 2.6s cubic-bezier(.2, .6, .2, 1), filter .5s; }
+html[data-motion="full"] .reveal:not(.is-seen) img { opacity: 0; transform: scale(1.06); }
+.reveal .frame__media::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 244, 210, .22) 50%, transparent 65%);
+}
+.reveal.is-seen .frame__media::before { animation: portrait-sweep 2.2s .9s ease-in-out both; }
+@keyframes portrait-sweep { to { transform: translateX(120%); } }
+.frame__media::after { background: var(--portrait-light); }
+body { --portrait-light: radial-gradient(ellipse 70% 60% at 18% 8%, rgba(140, 230, 210, .16), transparent 65%); }
+body[data-persona="demon"] { --portrait-light: radial-gradient(ellipse 60% 70% at 88% 18%, rgba(220, 30, 20, .3), transparent 65%), linear-gradient(to top, rgba(120, 0, 0, .2), transparent 55%); }
+
+/* Иероглифы позади портретов: огромные, едва видные, плывут медленнее страницы */
+.portrait-glyph {
+  position: absolute; top: 50%; left: -16%; z-index: -1; translate: 0 -50%; pointer-events: none; user-select: none;
+  writing-mode: vertical-rl; font: 700 clamp(6rem, 20vw, 13rem)/1 var(--f-han); color: rgba(204, 0, 0, .1); letter-spacing: .05em;
+}
+.image-section--tall .portrait-glyph { left: auto; right: -42%; color: rgba(241, 212, 138, .08); }
+@media (max-width: 760px) {
+  .portrait-glyph { left: -6%; font-size: 7rem; }
+  .image-section--tall .portrait-glyph { right: -8%; }
+}
+
+/* Нить проходит за портретом: видна в зазоре рамки */
+.thread-behind { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; translate: -1px 0; z-index: 0; background: var(--gold-faint); }
+.thread-lit > .thread-behind { background: var(--blood); box-shadow: 0 0 8px rgba(204, 0, 0, .6); }
+
+/* Искра по нити при переходе в следующую секцию */
+.thread-spark { position: absolute; top: 100%; left: 50%; width: 6px; height: 18px; translate: -50% 0; z-index: 2; pointer-events: none; opacity: 0;
+  border-radius: 3px; background: linear-gradient(to bottom, transparent, #fff1c4 60%, #ff5a3c); box-shadow: 0 0 12px #ff3b2f; }
+.thread-spark.run { animation: spark-run .9s cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes spark-run { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(var(--gap) - 18px)); } }
+
+/* Оттиск печатей при первом появлении */
+html[data-motion="full"] blockquote p[data-seal]:not(.is-seen)::after { opacity: 0; }
+blockquote p[data-seal].is-seen::after { animation: seal-press .55s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes seal-press { from { opacity: 0; scale: 1.7; rotate: 12deg; } }
+
+/* Световой проход по ключевой фразе — один раз */
+.sweep {
+  background: linear-gradient(100deg, var(--bone) 42%, #fff3c0 50%, var(--bone) 58%) 100% 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.sweep.is-seen, .river-scene__final.is-on .sweep { animation: text-sweep 2s .4s ease-in-out both; }
+@keyframes text-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Волна смены личины (View Transitions) */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: persona-wave .9s cubic-bezier(.45, 0, .2, 1); }
+@keyframes persona-wave { from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%)); } to { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 50%)); } }
+
+/* Шёпот «Легенд о Жэнь Цзу» на стыке миров */
+.whisper { max-width: 52ch; margin-inline: auto; text-align: center; font-style: italic; color: var(--bone-dim); font-size: 1.05rem; }
+.whisper p + p { margin-top: .6em; }
+.whisper__src { margin-top: 1em !important; font: 400 .72rem/1.4 var(--f-title); font-style: normal; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .7; }
+
+/* Кульминация: Река Обратного Течения — липкая сцена, строки сменяются по прокрутке */
+.river-scene { height: 280vh; }
+.river-scene__pin { position: sticky; top: 0; height: 100svh; display: grid; place-content: center; gap: 28px; text-align: center; }
+.river-scene__kicker { font: 400 .78rem/1.4 var(--f-title); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.river-scene__kicker span { margin-right: .6em; font: 700 1.1rem/1 var(--f-han); letter-spacing: .1em; color: #8ff5cf; }
+.river-scene__lines { display: grid; list-style: none; min-height: 6em; place-items: center; }
+.river-scene__lines li {
+  grid-area: 1 / 1; max-width: 26ch; font: 400 clamp(1.4rem, 4.2vw, 2.2rem)/1.35 var(--f-title); letter-spacing: .04em; color: var(--bone);
+  text-shadow: 0 0 24px #000, 0 2px 0 #000; opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .9s cubic-bezier(.2, .6, .2, 1);
+}
+.river-scene__lines li.is-on { opacity: 1; transform: none; }
+.river-scene__final { font-size: clamp(1.7rem, 5.4vw, 2.9rem) !important; }
+.river-scene__final .sweep { background-image: linear-gradient(100deg, #f1d48a 42%, #fffbe8 50%, #f1d48a 58%); text-shadow: none; filter: drop-shadow(0 0 18px rgba(241, 212, 138, .45)); }
+
+/* Финал нити: 永生 */
+.eternal { text-align: center; }
+.eternal__han { font: 700 clamp(3.2rem, 10vw, 5rem)/1 var(--f-han); color: rgba(241, 212, 138, .25); transition: color 1.6s, text-shadow 1.6s; }
+.eternal.is-lit .eternal__han { color: #f1d48a; text-shadow: 0 0 28px rgba(241, 212, 138, .55), 0 0 70px rgba(204, 0, 0, .35); }
+.eternal .sub-text { margin-top: 14px; }
+
+/* ══ Блок Г: след прошлого витка, связи полки и пути, печати, счётчик ══════ */
+
+/* Обратная рябь Реки Времени: пока цикада летит, струи текут вверх — в прошлое */
+.echo-flow {
+  position: absolute; left: 0; right: 0; top: 0; height: 200%; opacity: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='300'%3E%3Cdefs%3E%3ClinearGradient id='j' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%236fd1ab' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%236fd1ab' stop-opacity='.6'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23f1d48a' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23f1d48a' stop-opacity='.5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='14' y='20' width='1.2' height='130' fill='url(%23j)'/%3E%3Crect x='61' y='170' width='1' height='80' fill='url(%23g)'/%3E%3Crect x='97' y='60' width='1.4' height='170' fill='url(%23j)'/%3E%3Crect x='38' y='230' width='1' height='55' fill='url(%23g)'/%3E%3C/svg%3E") 0 0 / 120px 300px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='300'%3E%3Cdefs%3E%3ClinearGradient id='j' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%236fd1ab' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%236fd1ab' stop-opacity='.6'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23f1d48a' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23f1d48a' stop-opacity='.5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='14' y='20' width='1.2' height='130' fill='url(%23j)'/%3E%3Crect x='61' y='170' width='1' height='80' fill='url(%23g)'/%3E%3Crect x='97' y='60' width='1.4' height='170' fill='url(%23j)'/%3E%3Crect x='38' y='230' width='1' height='55' fill='url(%23g)'/%3E%3C/svg%3E") 47px 140px / 170px 420px;
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+}
+.rewind-stage.on .echo-flow { animation: echo-flow 2.4s cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes echo-flow { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: .9; } 75% { opacity: .7; } 100% { opacity: 0; transform: translateY(-50%); } }
+
+/* Узел нити, где оборвалась прошлая жизнь: нефрит поверх алого */
+.container > section.past-life:not(:last-child)::before { background: var(--jade); border-color: var(--jade); box-shadow: 0 0 14px rgba(111, 209, 171, .8); }
+.past-life__note {
+  position: absolute; top: 100%; left: calc(50% + 16px); translate: 0 -50%; z-index: 2; white-space: nowrap; pointer-events: none;
+  font: italic .82rem/1 var(--f-body); color: var(--jade); text-shadow: 0 0 10px #000, 0 1px 0 #000;
+  animation: unroll .8s ease-out both;
+}
+
+/* Полка ↔ путь: связанный Гу и этап отвечают нефритовой подсветкой */
+.talisman__road { display: block; margin-top: .7em; font-size: .85rem; color: var(--jade); }
+.talisman.is-linked { border-color: var(--jade); box-shadow: inset 0 0 30px rgba(0, 0, 0, .7), 0 0 26px rgba(111, 209, 171, .35); }
+.talisman.is-linked .talisman__han { color: #9ff7d3; text-shadow: 0 0 14px rgba(111, 209, 171, .55); }
+.step.is-linked summary { color: #fff; }
+.step.is-linked .step__num { border-color: var(--jade); color: var(--jade); opacity: 1; box-shadow: 0 0 14px rgba(111, 209, 171, .45); }
+.step.is-linked[open] .step__num { background: var(--jade); color: var(--void); }
+
+/* Печати: невидимая кнопка поверх оттиска и маленькая скрижаль-пояснение */
+.seal { position: absolute; top: 2px; right: 0; width: 46px; height: 46px; z-index: 3; font-style: normal; }
+blockquote p + p[data-seal] > .seal { top: calc(1.4em + 2px); }
+.seal-btn { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: help; }
+.seal-btn:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
+.seal-tip {
+  position: absolute; top: calc(100% + 10px); right: 0; width: min(30ch, 72vw); padding: 10px 14px; text-align: left;
+  font: italic .92rem/1.5 var(--f-body); color: var(--bone); background: rgba(10, 2, 2, .96);
+  border: 1px solid var(--gold-faint); border-left: 3px solid var(--cinnabar); box-shadow: 0 14px 30px rgba(0, 0, 0, .7);
+  opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s;
+}
+.seal-tip b { margin-right: .35em; font: 700 1.05rem/1 var(--f-han); color: var(--cinnabar); }
+.seal.is-open .seal-tip, .seal-btn:focus-visible + .seal-tip { opacity: 1; visibility: visible; }
+@media (hover: hover) { .seal:hover .seal-tip { opacity: 1; visibility: visible; } }
+@media (max-width: 760px) { .seal { width: 38px; height: 38px; } }
+
+/* Счётчик визита в подвале: одна тихая строка */
+.cycles { margin-top: 10px; font: italic .9rem/1.5 var(--f-body); letter-spacing: 0; color: var(--bone-dim); }
+.cycles[hidden] { display: none; }
+
+/* ══ Наполнение разделов: разборы цитат, заметки к картинкам, сноска ══════ */
+.text-block p + p { margin-top: 16px; }
+@media (max-width: 600px) { .text-block p { text-align: left; } } /* длинный абзац по центру на узком экране читается тяжело */
+
+/* Разбор под цитатой: тише самой цитаты, с киноварным знаком печати в начале */
+.quote-gloss { max-width: 62ch; margin: 22px auto 0; padding: 14px 18px; text-align: left; background: linear-gradient(90deg, rgba(5, 0, 0, .78), rgba(5, 0, 0, .5)); }
+.quote-gloss p { position: relative; padding-left: 2.1em; font-size: 1.02rem; line-height: 1.7; color: var(--bone-dim); text-wrap: pretty; }
+.quote-gloss p + p { margin-top: 12px; }
+.quote-gloss b { position: absolute; left: 0; top: .1em; font: 700 1.15rem/1.3 var(--f-han); color: var(--cinnabar); }
+
+/* Заметка под картинкой или видео: одна-две строки курсивом */
+.note { max-width: 56ch; margin: 12px auto 0; text-align: center; font-style: italic; font-size: .98rem; line-height: 1.6; color: var(--bone-dim); text-shadow: 0 0 10px #000; text-wrap: balance; }
+.caption + .note, .caption + .caption + .note { margin-top: 10px; }
+.note--wide { width: min(44ch, calc(100vw - 40px)); max-width: none; position: relative; left: 50%; translate: -50% 0; }
+
+.footnote { margin-top: 8px; font: italic .85rem/1.5 var(--f-body); letter-spacing: 0; color: var(--bone-dim); opacity: .8; }
+
+/* Изумрудная бабочка (emerald-butterfly.js): холст живёт только на время полёта, над всем, мимо кликов */
+#emerald-butterfly { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; }
+
+/* «Уменьшить движение»: системная настройка или кнопка Motion (data-motion ставит скрипт в <head>) */
+html[data-motion="reduce"] { scroll-behavior: auto; }
+html[data-motion="reduce"] * { transition: none !important; animation: none !important; }
+
+/* Статичное читаемое состояние для постановки */
+html[data-motion="reduce"] .river-scene { height: auto; }
+html[data-motion="reduce"] .river-scene__pin { position: static; height: auto; }
+html[data-motion="reduce"] .river-scene__lines { gap: 14px; }
+html[data-motion="reduce"] .river-scene__lines li { grid-area: auto; opacity: 1; transform: none; }
+html[data-motion="reduce"] .portrait-glyph { transform: none !important; }

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gu Yue Fang Yuan - Great Love</title>
+    <meta name="description" content="A fan tribute to Gu Yue Fang Yuan from Reverend Insanity: quotes, art and the Spring Autumn Cicada.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23140505' stroke='%23b49a62' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23cc0000'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Два запроса: параметр text= режет до этих знаков ВСЕ семейства в ссылке, поэтому латиница отдельно -->
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&text=%E4%B8%80%E4%B8%81%E4%B8%83%E4%B8%89%E4%B8%91%E4%B8%96%E4%B8%99%E4%B9%99%E4%B9%9D%E4%BA%8C%E4%BA%94%E4%BA%A5%E4%BB%99%E5%85%AB%E5%85%AD%E5%8D%81%E5%8D%88%E5%8D%AF%E5%8F%A4%E5%9B%9B%E5%9D%9A%E5%A3%AC%E5%A4%A7%E5%A4%A9%E5%AD%90%E5%AE%9A%E5%AF%85%E5%B7%B1%E5%B7%B3%E5%BA%9A%E5%BF%83%E6%88%8A%E6%88%8C%E6%8C%81%E6%96%B9%E6%98%A5%E6%9C%88%E6%9C%AA%E6%AD%BB%E6%B0%B8%E6%B8%B8%E6%BA%90%E7%82%BC%E7%88%B1%E7%94%9F%E7%94%B2%E7%94%B3%E7%99%B8%E7%A5%9E%E7%A7%8B%E8%9B%8A%E8%9D%89%E8%A1%80%E8%BE%9B%E8%BE%B0%E9%85%89%E9%9F%B3&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css-files/style.css">
+    <!-- Режим анимаций до первой отрисовки: явный выбор на сайте (localStorage 'motion' = on|off)
+         важнее системного «уменьшить движение». CSS и скрипты читают html[data-motion] / window.motion. -->
+    <script>
+    (function () {
+        var html = document.documentElement, mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        function pref() { try { return localStorage.getItem('motion'); } catch (e) { return null; } }
+        function apply() {
+            var p = pref(), mode = (p ? p === 'off' : mq.matches) ? 'reduce' : 'full';
+            if (html.dataset.motion === mode) return;
+            html.dataset.motion = mode;
+            document.dispatchEvent(new CustomEvent('motion:change', { detail: { reduced: mode === 'reduce' } }));
+        }
+        window.motion = {
+            get reduced() { return html.dataset.motion === 'reduce'; },
+            get system() { return mq.matches; },
+            set: function (on) { try { localStorage.setItem('motion', on ? 'on' : 'off'); } catch (e) {} apply(); },
+        };
+        if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply);
+        apply();
+    })();
+    </script>
+</head>
+<body data-persona="great">
+    <!-- Личина из прошлого визита ставится до первой отрисовки, без мигания «Great Love» -->
+    <script>try { if (localStorage.getItem('persona') === 'demon') document.body.dataset.persona = 'demon'; } catch (e) {}</script>
+
+    <!-- Атмосфера глав: CSS-слои и частицы; веса --w0..--w3 выставляет realm.js -->
+    <div class="realm-bg" aria-hidden="true"><i class="rb rb0"></i><i class="rb rb1"></i><i class="rb rb2"></i><i class="rb rb3"></i></div>
+    <canvas id="realm-fx" aria-hidden="true"></canvas>
+    <canvas id="blood-gu" aria-hidden="true"></canvas>
+    <div class="overlay"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <!-- Сцена отката: летящая цикада и вспышка (page.js) -->
+    <div class="rewind-stage" id="rewind-stage" aria-hidden="true">
+        <div class="echo-flow"></div>
+        <div class="ripples"><i></i><i></i><i></i></div>
+        <div class="flash"></div>
+        <div class="flyer"></div>
+    </div>
+
+    <!-- Кнопка Кровавого Гу: амулет -->
+    <button id="blood-toggle" class="gu-toggle" type="button" aria-pressed="true">
+        <span class="gu-toggle__body">
+            <span class="gu-toggle__glyph" lang="zh" aria-hidden="true">血蛊</span>
+            <span class="gu-toggle__label">Blood Gu</span>
+        </span>
+    </button>
+
+    <!-- Угол настроек: звук (sound.js) и анимации (page.js) -->
+    <div class="hud" role="group" aria-label="Page settings">
+        <button id="sound-toggle" class="persona__btn hud__icon" type="button" aria-pressed="false" aria-label="Sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="spk-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="spk-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+        </button>
+        <button id="sound-levels" class="persona__btn hud__icon" type="button" aria-expanded="false" aria-controls="sound-panel" aria-label="Sound levels">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><path class="knob" d="M4 14h4M10 8h4M16 12h4"/></svg>
+        </button>
+        <!-- Анимации: по умолчанию следуют системе, кнопка переопределяет -->
+        <button id="motion-toggle" class="persona__btn motion-toggle" type="button" aria-pressed="true">Motion: on</button>
+        <div class="sound-panel" id="sound-panel" role="group" aria-label="Sound levels" hidden>
+            <p class="sound-panel__title"><span lang="zh" aria-hidden="true">音</span> Sound</p>
+            <label class="sound-panel__row"><span>Master</span><input type="range" min="0" max="100" step="1" data-bus="master"><output>80%</output></label>
+            <label class="sound-panel__row"><span>Ambient</span><input type="range" min="0" max="100" step="1" data-bus="ambient"><output>50%</output></label>
+            <label class="sound-panel__row"><span>Effects</span><input type="range" min="0" max="100" step="1" data-bus="sfx"><output>70%</output></label>
+            <p class="sound-panel__note"></p>
+        </div>
+    </div>
+
+    <!-- Кнопка Цикады: нефритово-золотая печать-медальон -->
+    <button id="cicada-up" class="cicada-up" type="button" aria-label="Rewind to the top of the page">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+            <defs>
+                <radialGradient id="medal" cx=".4" cy=".35"><stop offset="0" stop-color="#6fd1ab"/><stop offset=".6" stop-color="#1b5a49"/><stop offset="1" stop-color="#0b2a22"/></radialGradient>
+                <linearGradient id="medalGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d48a"/><stop offset=".5" stop-color="#b49a62"/><stop offset="1" stop-color="#6e5a2c"/></linearGradient>
+            </defs>
+            <polygon points="24,2 56,2 78,24 78,56 56,78 24,78 2,56 2,24" fill="url(#medal)" stroke="url(#medalGold)" stroke-width="2.4"/>
+            <circle class="medal-dial" cx="40" cy="40" r="31" fill="none" stroke="#e8cf8a" stroke-width="1" stroke-dasharray="1.2 3.2" opacity=".8"/>
+            <polygon class="medal-oct" points="26,9 54,9 71,26 71,54 54,71 26,71 9,54 9,26" fill="none" stroke="#e8cf8a" stroke-width=".7" opacity=".55"/>
+            <g class="medal-cicada">
+                <g class="mw mw-l" style="transform-origin:38px 34px"><path d="M38 33 C24 30 18 44 20 58 C28 55 36 46 38 40 Z" fill="#9ff7d3" fill-opacity=".35" stroke="#f1d48a" stroke-width=".9"/><path d="M36 36 Q27 40 23 54 M37 40 Q30 44 27 56" fill="none" stroke="#f1d48a" stroke-width=".5" opacity=".7"/></g>
+                <g class="mw mw-r" style="transform-origin:42px 34px"><path d="M42 33 C56 30 62 44 60 58 C52 55 44 46 42 40 Z" fill="#9ff7d3" fill-opacity=".35" stroke="#f1d48a" stroke-width=".9"/><path d="M44 36 Q53 40 57 54 M43 40 Q50 44 53 56" fill="none" stroke="#f1d48a" stroke-width=".5" opacity=".7"/></g>
+                <ellipse cx="40" cy="26" rx="6" ry="4.4" fill="#2a170c" stroke="#f1d48a" stroke-width=".6"/>
+                <circle cx="35.5" cy="25" r="2.4" fill="#9ff7d3"/><circle cx="44.5" cy="25" r="2.4" fill="#9ff7d3"/>
+                <path d="M34 30 Q40 27 46 30 L45 41 Q40 44 35 41 Z" fill="#1b5a49" stroke="#f1d48a" stroke-width=".7"/>
+                <path d="M36 42 Q40 44 44 42 L42 60 Q40 64 38 60 Z" fill="#6b3f1e" stroke="#f1d48a" stroke-width=".7"/>
+                <ellipse class="medal-core" cx="40" cy="52" rx="2.2" ry="5.5" fill="#fff6b8"/>
+            </g>
+        </svg>
+    </button>
+
+    <header data-realm="0">
+        <div class="emblem" aria-hidden="true"></div>
+        <p class="calligraphy" lang="zh" aria-hidden="true">古月方源</p>
+        <h1>GU YUE FANG YUAN</h1>
+        <p class="rebirth" lang="zh" hidden></p>
+        <p class="motto" data-for="great">Great Love Immortal Venerable</p>
+        <p class="motto" data-for="demon">Heaven Refining Demon Venerable</p>
+        <div class="persona" role="group" aria-label="Choose a title">
+            <button class="persona__btn" type="button" data-persona="great" aria-pressed="true">Great Love</button>
+            <button class="persona__btn" type="button" data-persona="demon" aria-pressed="false">Heaven Refining</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="text-block" data-realm="0">
+            <div data-for="great">
+                <p>
+                    The protagonist of the masterpiece <strong>"Reverend Insanity"</strong>.
+                    Born a scholar on Earth, his soul crossed into the world of Gu. Walking through the river of time,
+                    he remains calm and rational, pursuing Eternal Life with a heart as still as an ancient well.
+                </p>
+                <p>
+                    His first life lasted some five hundred years: three centuries of hardship, then two more of trials.
+                    He rose from an ordinary member of the Gu Yue clan to a Rank 6 Gu Immortal and taught tens of thousands.
+                    In the end the world would call him by a gentler name: the Great Love Immortal Venerable,
+                    founder of the Heaven and Earth Great Love Alliance.
+                </p>
+            </div>
+            <div data-for="demon">
+                <p>
+                    Beneath the scholar's calm lies a ruthless demon. As the Heaven Refining Demon Venerable
+                    he treats allies, rivals and kin alike as tools on the road to <strong>Eternal Life</strong>,
+                    discarding whatever no longer serves it. His heart does not waver and his will does not bend.
+                </p>
+                <p>
+                    In his first life he founded the Blood Wing Demon Sect and became a Blood Path overlord feared across
+                    the Five Regions. When the Ten Great Ancient Sects cornered him, he activated Spring Autumn Cicada and woke
+                    at fifteen in the Gu Yue clan, remembering everything to come. Five rebirths later he stands as Supreme
+                    Grandmaster of the Refinement Path: “Refine Gu! Refine Human! Refine Heaven!!”
+                </p>
+            </div>
+        </section>
+
+        <section class="image-section image-section--wide" data-realm="0">
+            <span class="portrait-glyph" lang="zh" aria-hidden="true" data-for="great">大爱</span>
+            <span class="portrait-glyph" lang="zh" aria-hidden="true" data-for="demon">炼天</span>
+            <i class="thread-behind" aria-hidden="true"></i>
+            <figure class="frame reveal">
+                <div class="frame__media">
+                    <img src="assets/pic1.jpg" alt="Fang Yuan resting in a carved chair between open lattice doors" loading="lazy">
+                </div>
+            </figure>
+            <p class="caption" data-for="great">The Great Love Alliance: the face he shows the world</p>
+            <p class="caption" data-for="demon">Heaven Refining: the demon behind the face</p>
+            <p class="note">Calm was the first thing five hundred years taught him. Behind the lattice doors sits a man who remembers a future the world has not lived yet.</p>
+        </section>
+
+        <section class="philosophy-block" data-realm="1">
+            <blockquote>
+                <p data-seal="死">
+                    "Life and death is nature’s law. All living beings are equal, and everyone has their right to survive and be killed.
+                    There might be royalty and lower beings, but in face of death, a person’s death is no different from a pig’s.
+                    What’s the difference? They’re both dead."
+                </p>
+                <p data-seal="月">
+                    "<span class="sweep">In this life I hope to become the real moon,</span> rising above the mountains and heavens,
+                    toying with the clouds and seas, following the ancient times and walk in the darkness above the various heavens."
+                </p>
+            </blockquote>
+            <div class="quote-gloss">
+                <p><b lang="zh">死</b> Five centuries showed him mortals, Gu Masters and Immortals dying the same way. He neither mourns death nor fears it: it is the one law that makes every life equal, and every life usable.</p>
+                <p><b lang="zh">月</b> Gu Yue, the clan that named him, means “ancient moon”. The same clan judged him trash for a C-grade aptitude. He means to rise above the name itself and become the real moon over every heaven.</p>
+            </div>
+        </section>
+
+        <section class="image-section image-section--tall" data-realm="1">
+            <span class="portrait-glyph" lang="zh" aria-hidden="true">永生</span>
+            <i class="thread-behind" aria-hidden="true"></i>
+            <figure class="frame reveal">
+                <div class="frame__media">
+                    <img src="assets/pic2.jpg" alt="Fang Yuan in a dark robe patterned with blue bamboo" loading="lazy">
+                </div>
+            </figure>
+            <p class="note">In his first life he walked the Blood Path. In this one Heaven's Will had turned that path into a trap that would reveal him, so he took other roads: enslavement, strength, and at last refinement.</p>
+        </section>
+
+        <section class="philosophy-block" data-realm="1">
+            <blockquote>
+                <p data-seal="心">
+                    "These fools are everywhere, restrained by emotions and morals...
+                    <span class="sweep">What truly stalls a person’s success is not talent, but mindset.</span>
+                    Those that want to surpass humanity’s achievements have to break this restraint on their mindset."
+                </p>
+            </blockquote>
+            <div class="quote-gloss">
+                <p><b lang="zh">心</b> He began with C-grade aptitude while his twin brother Fang Zheng was hailed for A-grade, and still climbed past him. To Fang Yuan that settles it: talent decides little, a heart that refuses to stop decides everything.</p>
+            </div>
+        </section>
+
+        <section class="shelf" data-realm="2" aria-labelledby="shelf-title">
+            <h2 class="block-title" id="shelf-title"><span data-for="great">Shelf of Immortal Gu</span><span data-for="demon">Arsenal of the Demon Venerable</span></h2>
+            <ul class="talismans">
+                <li>
+                    <button class="talisman" type="button" aria-expanded="false" data-gu="cicada" data-step="1">
+                        <span class="talisman__han" lang="zh">春秋蝉</span>
+                        <span class="talisman__name">Spring Autumn Cicada</span>
+                        <span class="talisman__desc"><span>A Time Path Immortal Gu that sends its owner's will back along the River of Time. Fang Yuan refined it at the end of his first life; it returned with him and became his vital Gu. In all he would be reborn five times.<em class="talisman__road">On the road: 一 Qing Mao Mountain, where he wakes five hundred years in the past.</em></span></span>
+                    </button>
+                </li>
+                <li>
+                    <button class="talisman" type="button" aria-expanded="false" data-gu="travel" data-step="2">
+                        <span class="talisman__han" lang="zh">定仙游</span>
+                        <span class="talisman__name">Fixed Immortal Travel</span>
+                        <span class="talisman__desc"><span>A Space Path Immortal Gu, one of the four great movement Gu. It carries its owner to any place they clearly remember, but fails if that place has changed too much. Without the extinct Light of the Immemorial Era it cannot rise past Rank 6.<em class="talisman__road">On the road: 二 Three Kings Inheritance.</em></span></span>
+                    </button>
+                </li>
+                <li>
+                    <button class="talisman" type="button" aria-expanded="false" data-gu="perseverance" data-step="4">
+                        <span class="talisman__han" lang="zh">坚持蛊</span>
+                        <span class="talisman__name">Perseverance Gu</span>
+                        <span class="talisman__desc"><span>A legendary Rank 7 Human Path Immortal Gu, huge and black as a monolith. Many thought it a fairy tale from the Legends of Ren Zu until Fang Yuan refined it in the Reverse Flow River and became the river's second lord, after Genesis Lotus Immortal Venerable.<em class="talisman__road">On the road: 四 Reverse Flow River, chapter 1285.</em></span></span>
+                    </button>
+                </li>
+                <li>
+                    <button class="talisman" type="button" aria-expanded="false" data-gu="blood" data-step="1">
+                        <span class="talisman__han" lang="zh">血神子</span>
+                        <span class="talisman__name">Blood Deity</span>
+                        <span class="talisman__desc"><span>A Rank 6 Blood Path Gu left by the Blood Sea Ancestor, seventh among the Top Ten Great Demonic Gu. It turns a slain blood relative into a Blood Deity with the strength of a Gu Immortal.<em class="talisman__road">On the road: 一 In his first life he meant to refine it, then settled for the cicada.</em></span></span>
+                    </button>
+                </li>
+            </ul>
+        </section>
+
+        <section class="video-section" data-realm="2">
+            <figure class="frame">
+                <div class="frame__media">
+                    <video controls preload="metadata">
+                        <source src="assets/vid.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            </figure>
+            <p class="caption">The Legend of Gu Yue</p>
+            <p class="note">Qing Mao Mountain, where it begins: the Gu Yue clan's awakening ceremony, a C-grade verdict, and a fifteen-year-old who already knows how the next five hundred years will go.</p>
+        </section>
+
+        <section class="ascent" data-realm="2" aria-labelledby="ascent-title">
+            <h2 class="block-title" id="ascent-title"><span data-for="great">The Road to Eternal Life</span><span data-for="demon">Eternal Life, Whatever the Cost</span></h2>
+            <div class="ascent__list">
+                <details class="step" name="ascent" data-gu="cicada blood">
+                    <summary><span class="step__num" lang="zh">一</span><span class="step__title">Qing Mao Mountain</span></summary>
+                    <p>Reborn five hundred years into the past, Fang Yuan wakes at fifteen and is judged trash for a C-grade aptitude while his twin brother Fang Zheng shines with A-grade. He uses what he remembers to claim the Flower Wine Monk's inheritance, finds that Spring Autumn Cicada came back with him, and climbs to Rank 3 and clan elder. In the end he leaves the mountain with Bai Ning Bing.</p>
+                </details>
+                <details class="step" name="ascent" data-gu="travel">
+                    <summary><span class="step__num" lang="zh">二</span><span class="step__title">Three Kings Inheritance</span></summary>
+                    <p>Hunted by the Tie clan, he passes Bai Gu Mountain and Shang clan city on the way to San Cha Mountain. In the Three Kings Inheritance he kills most of the strength path Gu Masters for his later schemes and comes out holding the Immortal Gu Fixed Immortal Travel. Soon after he snatches Hu Immortal Blessed Land from the Ten Great Ancient Sects.</p>
+                </details>
+                <details class="step" name="ascent">
+                    <summary><span class="step__num" lang="zh">三</span><span class="step__title">Yi Tian Mountain</span></summary>
+                    <p>In the battle on Yi Tian Mountain countless Gu Immortals die and Heavenly Court retreats. Fang Yuan snatches the Rank 9 Sovereign Immortal Fetus Gu from the Shadow Sect and gains a new body free of dao mark conflict. The price: Heaven's Will strands him in the Southern Border with his secrets exposed.</p>
+                </details>
+                <details class="step" name="ascent" data-gu="perseverance">
+                    <summary><span class="step__num" lang="zh">四</span><span class="step__title">Reverse Flow River</span></summary>
+                    <p>Caught between the Shadow Sect, Heavenly Court and other powers, he wades into the Reverse Flow River, whose waters seal every Gu of Rank 8 and below. Step by step he refines Perseverance Gu, becomes the river's second lord and escapes with a new killer move, Reverse Flow Protection Seal.</p>
+                </details>
+                <details class="step" name="ascent">
+                    <summary><span class="step__num" lang="zh">五</span><span class="step__title">Fate War</span></summary>
+                    <p>Fate Gu, the Heaven Path Gu that bound every life to Heaven's Will, had been wounded by Red Lotus Demon Venerable and restored by Heavenly Court. Fang Yuan crushes it to pieces. Its dao marks scatter into all people, so it can never be refined again, and the world is free of predestination.</p>
+                </details>
+                <details class="step" name="ascent">
+                    <summary><span class="step__num" lang="zh">六</span><span class="step__title">Venerable</span></summary>
+                    <p>Supreme Grandmaster of the Refinement Path, he ascends to Rank 9 as the Heaven Refining Demon Venerable. To the world he presents himself as the Great Love Immortal Venerable, founder of the Heaven and Earth Great Love Alliance. His aim never changes: Eternal Life.</p>
+                </details>
+            </div>
+        </section>
+
+        <section class="whisper" data-realm="2">
+            <p>Many believed Perseverance Gu was only a fairy tale, told so that people would not give up.</p>
+            <p>Ren Zu sighed: with that one Immortal Gu, he could conquer the Reverse Flow River.</p>
+            <p class="whisper__src">The Legends of Ren Zu, as recalled in chapter 1276</p>
+        </section>
+
+        <!-- Кульминация: глава 1285, Гу Упорства. Строки — сокращённая адаптация монолога -->
+        <section class="river-scene" data-realm="2" aria-label="Reverse Flow River, chapter 1285">
+            <div class="river-scene__pin">
+                <p class="river-scene__kicker"><span lang="zh">坚持</span> Reverse Flow River · Chapter 1285</p>
+                <ol class="river-scene__lines">
+                    <li>The river pushed back with every step. He did not stop.</li>
+                    <li>I screamed once. The river wore my voice away.</li>
+                    <li>I wept once. The river wore my tears away.</li>
+                    <li>I grieved once. Now I can bear anything.</li>
+                    <li>I rejoiced once. Now the world cannot move me.</li>
+                    <li>All that is left is a face of stone and a gaze like a monolith.</li>
+                    <li class="river-scene__final"><span class="sweep">This is Fang Yuan's perseverance.</span></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="final-note" data-realm="3">
+            <blockquote>
+                <p data-seal="己">
+                    "Don’t mistreat your own feelings because of their attitude.
+                    If you mistreat yourself frequently, then you will end up with regrets,
+                    you will constantly wear a mask to act as another person, <span class="sweep">you will no longer be yourself.</span>"
+                </p>
+            </blockquote>
+            <div class="quote-gloss">
+                <p><b lang="zh">己</b> He wore many faces: Chang Shan Yin the Wolf King of the Northern Plains, Wu Yi Hai of the Wu clan, the Great Love Immortal Venerable. Under every mask he stayed himself, the one thing he never traded for benefits.</p>
+            </div>
+        </section>
+
+        <section class="image-section image-section--small" data-realm="3">
+            <p class="bubble" id="chibi-bubble" role="status" aria-live="polite"></p>
+            <button class="chibi" id="chibi" type="button" aria-label="Poke little Fang Yuan" aria-describedby="chibi-bubble">
+                <span class="frame">
+                    <span class="frame__media">
+                        <img src="assets/pic3.jpg" alt="Chibi Fang Yuan holding a cicada" loading="lazy">
+                    </span>
+                </span>
+            </button>
+            <p class="sub-text">Little Fang Yuan</p>
+            <p class="note note--wide">He holds Spring Autumn Cicada, the Gu that followed him back in time and became his vital Gu. Poke him and he will talk about benefits.</p>
+        </section>
+
+        <!-- Финал алой нити -->
+        <section class="eternal" data-realm="3">
+            <p class="eternal__han" lang="zh">永生</p>
+            <p class="sub-text">Eternal Life</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Reverend Insanity Fan Page | 2026</p>
+        <p class="footnote">Lore follows the novel by Gu Zhen Ren and the Reverend Insanity Wiki on Fandom. A fan page, not affiliated with the author.</p>
+        <p class="cycles" hidden></p>
+    </footer>
+
+    <script src="javascript/scene.js" defer></script>
+    <script src="javascript/sound.js" defer></script>
+    <script src="javascript/blood-gu.js" defer></script>
+    <script src="javascript/realm.js" defer></script>
+    <script src="javascript/cicada-art.js" defer></script>
+    <script src="javascript/cicada.js" defer></script>
+    <script src="javascript/emerald-butterfly.js" defer></script>
+    <script src="javascript/page.js" defer></script>
+</body>
+</html>
